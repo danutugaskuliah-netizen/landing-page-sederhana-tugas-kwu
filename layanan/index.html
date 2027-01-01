@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layanan - Apotek Komponen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ============================================================
+           1. VARIABEL & RESET DASAR (Pencegah Teks Keluar Layar)
+        ============================================================ */
+        :root {
+            --navy: #0b1f3a;
+            --navy-light: #132845;
+            --gold: #e8a917;
+            --gold-light: #f5c842;
+            --white: #ffffff;
+            --gray-light: #f4f6fa;
+            --gray-text: #6b7280;
+            --shadow: 0 10px 30px rgba(11, 31, 58, 0.08);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* Kunci utama agar website tidak bisa digeser ke kanan/kiri (terpotong) */
+        html, body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--white); 
+            color: #333; 
+            max-width: 100vw; 
+            overflow-x: hidden; 
+        }
+        a { text-decoration: none; color: inherit; }
+
+        /* ============================================================
+           2. ANIMASI & EFEK
+        ============================================================ */
+        .reveal { opacity: 0; transform: translateY(40px); transition: 0.8s all ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* ============================================================
+           3. NAVBAR
+        ============================================================ */
+        .navbar {
+            background-color: var(--white); padding: 12px 5%; display: flex;
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 1000;
+        }
+        .logo-wrap { display: flex; align-items: center; gap: 10px; }
+        .logo-custom { height: 45px; width: auto; object-fit: contain; border: 2px solid var(--navy); border-radius: 8px; padding: 3px; transition: var(--transition); }
+        .logo-custom:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(232, 169, 23, 0.2); }
+        .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .logo-main { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 16px; color: var(--navy); }
+        .logo-main span { color: var(--gold); }
+        .logo-sub { font-size: 9px; color: var(--gray-text); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
+        
+        .nav-menu { display: flex; list-style: none; gap: 20px; align-items: center; }
+        .nav-menu li a { font-weight: 600; color: var(--navy); transition: var(--transition); font-size: 13.5px; padding: 5px 10px; border-radius: 5px; }
+        .nav-menu li a:hover, .nav-menu li a.active { color: var(--navy); background-color: var(--gray-light); }
+        .nav-cta { background: linear-gradient(135deg, var(--gold), #c8920f) !important; color: var(--navy) !important; font-weight: 700 !important; padding: 8px 18px !important; border-radius: 6px !important; }
+        .hamburger { display: none; font-size: 1.5rem; color: var(--navy); cursor: pointer; }
+
+        /* ============================================================
+           4. HEADER LAYANAN
+        ============================================================ */
+        .layanan-header {
+            position: relative;
+            background: linear-gradient(135deg, rgba(11, 31, 58, 0.95), rgba(19, 40, 69, 0.85));
+            padding: 100px 5% 80px; text-align: center; color: var(--white);
+            overflow: hidden;
+        }
+        .header-badge { display: inline-block; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.3); color: var(--white); padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 2px; margin-bottom: 20px; text-transform: uppercase; }
+        .layanan-header h1 { font-family: 'Montserrat', sans-serif; font-size: 3.2rem; font-weight: 900; margin-bottom: 15px; }
+        .layanan-header h1 span { color: var(--gold); }
+        .layanan-header p { font-size: 1.1rem; max-width: 650px; margin: 0 auto; color: rgba(255,255,255,0.8); line-height: 1.8; }
+
+        /* ============================================================
+           5. DETAIL LAYANAN (ZIG-ZAG KHUSUS LAYAR LEBAR)
+        ============================================================ */
+        .layanan-detail-section { padding: 80px 5%; max-width: 1200px; margin: 0 auto; }
+        
+        .layanan-row { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; margin-bottom: 90px; }
+        
+        /* Baris genap: Teks di kiri, Gambar di kanan */
+        .layanan-row:nth-child(even) .layanan-img { order: 2; }
+        .layanan-row:nth-child(even) .layanan-teks { order: 1; }
+
+        .layanan-teks { width: 100%; }
+        .layanan-teks h2 { font-family: 'Montserrat', sans-serif; font-size: 2rem; color: var(--navy); margin-bottom: 15px; line-height: 1.3; }
+        .layanan-teks .badge-layanan { display: inline-block; background-color: var(--gold); color: var(--navy); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 4px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; }
+        .layanan-teks p { color: var(--gray-text); margin-bottom: 20px; line-height: 1.8; font-size: 15px; text-align: justify; }
+        
+        .fitur-list { list-style: none; margin-top: 20px; padding-left: 0; }
+        .fitur-list li { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 15px; color: var(--navy); font-weight: 500; font-size: 14px; text-align: left; }
+        .fitur-list li i { color: var(--gold); font-size: 18px; margin-top: 2px; flex-shrink: 0; }
+
+        .layanan-img { position: relative; width: 100%; }
+        .layanan-img img { width: 100%; height: auto; border-radius: 15px; box-shadow: var(--shadow); transition: var(--transition); border: 1px solid #eaeaea; display: block; }
+        .layanan-img img:hover { transform: scale(1.02); box-shadow: 0 15px 40px rgba(0,0,0,0.15); }
+        
+        .layanan-img::after { content: ''; position: absolute; bottom: -15px; right: -15px; width: 60%; height: 60%; background-color: var(--gray-light); border-radius: 15px; z-index: -1; }
+        .layanan-row:nth-child(even) .layanan-img::after { right: auto; left: -15px; }
+
+        /* ============================================================
+           6. CARA PEMESANAN (ALUR)
+        ============================================================ */
+        .alur-section { background-color: var(--navy); padding: 80px 5%; text-align: center; color: var(--white); }
+        .alur-section h2 { font-family: 'Montserrat', sans-serif; font-size: 2.2rem; color: var(--white); margin-bottom: 10px; }
+        .alur-section h2 span { color: var(--gold); }
+        .alur-section p { color: rgba(255,255,255,0.7); margin-bottom: 50px; }
+
+        .alur-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1100px; margin: 0 auto; position: relative; }
+        .alur-card { position: relative; z-index: 1; }
+        .alur-angka { width: 80px; height: 80px; background: var(--navy-light); border: 3px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--gold); margin: 0 auto 20px; box-shadow: 0 0 20px rgba(232, 169, 23, 0.2); }
+        .alur-card h3 { font-size: 1.1rem; margin-bottom: 10px; color: var(--white); }
+        .alur-card p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+        /* ============================================================
+           7. FOOTER
+        ============================================================ */
+        .footer { background-color: var(--navy-light); color: rgba(255,255,255,0.7); text-align: center; padding: 30px 5%; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .footer span { color: var(--gold); font-weight: 600; }
+
+        /* ============================================================
+           8. RESPONSIVE UNTUK TABLET / IPAD (Layar Menengah)
+        ============================================================ */
+        @media (max-width: 992px) {
+            /* Mematikan Zig-zag, ubah jadi 1 kolom bertumpuk rapi */
+            .layanan-row {
+                display: flex;
+                flex-direction: column;
+                gap: 30px;
+                margin-bottom: 70px;
+            }
+            /* Memaksa gambar selalu di atas teks */
+            .layanan-row .layanan-img { order: 1 !important; width: 100%; }
+            .layanan-row .layanan-teks { order: 2 !important; width: 100%; }
+            .layanan-img::after { display: none; } /* Matikan aksen abu-abu di belakang gambar */
+            
+            .alur-grid { grid-template-columns: repeat(2, 1fr); gap: 40px; }
+        }
+
+        /* ============================================================
+           9. RESPONSIVE UNTUK SMARTPHONE / HP (Layar Kecil)
+        ============================================================ */
+        @media (max-width: 768px) {
+            /* Navbar Penyesuaian */
+            .hamburger { display: block; }
+            .logo-custom { height: 35px; }
+            .logo-main { font-size: 13.5px; }
+            .logo-sub { font-size: 7.5px; }
+            .logo-wrap { gap: 6px; }
+            
+            /* Animasi Menu HP */
+            .nav-menu {
+                position: absolute; top: 65px; left: 0; right: 0; background: var(--white);
+                flex-direction: column; align-items: flex-start; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+                display: flex; max-height: 0; opacity: 0; overflow: hidden; padding: 0 20px;
+                pointer-events: none; transition: all 0.4s ease-in-out;
+            }
+            .nav-menu.aktif { max-height: 400px; opacity: 1; padding: 20px; pointer-events: auto; }
+            .nav-menu li { margin-bottom: 15px; width: 100%; }
+
+            /* Header Penyesuaian */
+            .layanan-header { padding: 80px 5% 50px; }
+            .layanan-header h1 { font-size: 2rem; }
+            .layanan-header p { font-size: 1rem; }
+
+            /* Detail Layanan Penyesuaian */
+            .layanan-detail-section { padding: 50px 5%; }
+            .layanan-teks h2 { font-size: 1.6rem; }
+            
+            /* Alur Penyesuaian */
+            .alur-section { padding: 60px 5%; }
+            .alur-grid { grid-template-columns: 1fr; gap: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="../index.html" class="logo-wrap">
+            <img src="../logo.jpeg" alt="Logo" class="logo-custom">
+            <div class="logo-text">
+                <span class="logo-main">APOTEK <span>KOMPONEN</span></span>
+                <span class="logo-sub">Kamal · Telang · Bangkalan</span>
+            </div>
+        </a>
+
+        <div class="hamburger"><i class="fas fa-bars"></i></div>
+
+        <ul class="nav-menu">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="../profil/">Profil</a></li>
+            <li><a href="#" class="active">Layanan Kami</a></li>
+            <li><a href="../galeri/">Galeri</a></li>
+            <li><a href="https://wa.me/6281913052450" class="nav-cta">WhatsApp Kami</a></li>
+        </ul>
+    </nav>
+
+    <!-- HEADER LAYANAN -->
+    <section class="layanan-header">
+        <div class="reveal">
+            <div class="header-badge">Solusi Komprehensif</div>
+            <h1>Layanan Unggulan<br><span>Apotek Komponen</span></h1>
+            <p>Eksplorasi berbagai solusi terpadu yang kami sediakan untuk melancarkan tugas dan <i>project</i> inovasi teknik Anda tanpa hambatan operasional.</p>
+        </div>
+    </section>
+
+    <!-- DETAIL LAYANAN (ZIG-ZAG) -->
+    <section class="layanan-detail-section">
+        
+        <!-- Layanan 1: Retail Komponen -->
+        <div class="layanan-row reveal">
+            <div class="layanan-teks">
+                <div class="badge-layanan">Stok Tersedia</div>
+                <h2>Retail Komponen Elektronik Terlengkap</h2>
+                <p>Kami menyediakan suplai komponen aktif, pasif, hingga <i>development board</i> untuk kebutuhan perakitan dan praktikum Anda. Dikelola dengan sistem inventaris yang baik sehingga ketersediaan barang sangat terjamin di saat-saat mendesak.</p>
+                <ul class="fitur-list">
+                    <li><i class="fas fa-check-circle"></i> Komponen Pasif & Aktif (Resistor, Kapasitor, IC, Dioda)</li>
+                    <li><i class="fas fa-check-circle"></i> Modul Mikrokontroler (Arduino, ESP32, Sensor)</li>
+                    <li><i class="fas fa-check-circle"></i> Pembelian dapat dilakukan secara satuan maupun paketan</li>
+                </ul>
+            </div>
+            <div class="layanan-img">
+                <!-- Ganti dengan nama foto Anda -->
+                <img src="foto-retail.png" alt="Retail Komponen Elektronik">
+            </div>
+        </div>
+
+        <!-- Layanan 2: Sewa Alat Ukur -->
+        <div class="layanan-row reveal">
+            <div class="layanan-img">
+                <!-- Ganti dengan nama foto Anda -->
+                <img src="foto-sewa.jpg" alt="Sewa Alat Ukur">
+            </div>
+            <div class="layanan-teks">
+                <div class="badge-layanan">Populer</div>
+                <h2>Sewa Alat Ukur Profesional</h2>
+                <p>Tidak perlu mengeluarkan budget mahal untuk membeli alat ukur atau solder station yang hanya dipakai untuk satu tugas besar. Kami menyewakan peralatan berstandar industri dengan harga sewa mahasiswa.</p>
+                <ul class="fitur-list">
+                    <li><i class="fas fa-check-circle"></i> Multimeter Digital, Osiloskop, Power Supply</li>
+                    <li><i class="fas fa-check-circle"></i> Tersedia opsi sewa per jam, harian, hingga mingguan</li>
+                    <li><i class="fas fa-check-circle"></i> Alat terkalibrasi dan siap pakai dengan syarat mudah (KTM/KTP)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Layanan 3: Jastip & COD -->
+        <div class="layanan-row reveal">
+            <div class="layanan-teks">
+                <div class="badge-layanan">Pengiriman Ekstra</div>
+                <h2>Jasa Titip (Jastip) & COD Area Kampus</h2>
+                <p>Tidak sempat mencari barang ke Surabaya? Kami siap menjadi perpanjangan tangan Anda. Melayani pembelian komponen spesifik dari pusat elektronik dengan tarif jastip yang transparan dan bersahabat.</p>
+                <ul class="fitur-list">
+                    <li><i class="fas fa-check-circle"></i> Jastip dari toko elektronik ternama di Surabaya</li>
+                    <li><i class="fas fa-check-circle"></i> Pengantaran langsung (COD) ke Fakultas atau Kost Anda</li>
+                    <li><i class="fas fa-check-circle"></i> Biaya jastip dihitung secara adil berdasarkan jarak & berat</li>
+                </ul>
+            </div>
+            <div class="layanan-img">
+                <!-- Ganti dengan nama foto Anda -->
+                <img src="foto-jastip.jpeg" alt="Jastip dan COD">
+            </div>
+        </div>
+
+        <!-- Layanan 4: Quality Control -->
+        <div class="layanan-row reveal">
+            <div class="layanan-img">
+                <!-- Ganti dengan nama foto Anda -->
+                <img src="foto-qc.png" alt="Quality Control Komponen">
+            </div>
+            <div class="layanan-teks">
+                <div class="badge-layanan">Layanan Premium</div>
+                <h2>Pengujian & Quality Control (QC)</h2>
+                <p>Jangan biarkan <i>project</i> Anda gagal hanya karena komponen yang Anda beli ternyata cacat pabrik (<i>defect</i>). Kami menyediakan layanan pengecekan fungsionalitas sebelum komponen disolder ke dalam rangkaian.</p>
+                <ul class="fitur-list">
+                    <li><i class="fas fa-check-circle"></i> Pengujian kapasitansi, resistansi, dan konduksi jalur</li>
+                    <li><i class="fas fa-check-circle"></i> Cek fungsi logika IC dan ambang batas tegangan sensor</li>
+                    <li><i class="fas fa-check-circle"></i> Meminimalisir risiko troubleshooting yang memakan waktu</li>
+                </ul>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ALUR CARA PEMESANAN -->
+    <section class="alur-section">
+        <div class="reveal">
+            <h2>Cara <span>Pemesanan</span> Mudah</h2>
+            <p>Hanya 4 langkah cepat untuk mendapatkan komponen teknik yang Anda butuhkan.</p>
+            
+            <div class="alur-grid">
+                <div class="alur-card">
+                    <div class="alur-angka"><i class="fab fa-whatsapp"></i></div>
+                    <h3>1. Hubungi Admin</h3>
+                    <p>Kirimkan list komponen atau alat yang ingin disewa melalui chat WhatsApp resmi kami.</p>
+                </div>
+                <div class="alur-card">
+                    <div class="alur-angka"><i class="fas fa-list-check"></i></div>
+                    <h3>2. Konfirmasi Stok</h3>
+                    <p>Tim kami akan mengecek ketersediaan stok, kelayakan barang, dan total rincian biaya.</p>
+                </div>
+                <div class="alur-card">
+                    <div class="alur-angka"><i class="fas fa-wallet"></i></div>
+                    <h3>3. Pembayaran / DP</h3>
+                    <p>Lakukan pembayaran secara tunai, transfer bank, atau DP untuk layanan Jasa Titip.</p>
+                </div>
+                <div class="alur-card">
+                    <div class="alur-angka"><i class="fas fa-box-open"></i></div>
+                    <h3>4. Ambil / COD</h3>
+                    <p>Ambil pesanan Anda langsung, atau tentukan titik temu (COD) di sekitar area kampus UTM.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>&copy; 2026 <span>Apotek Komponen</span>. Hak Cipta Dilindungi Authorized.</p>
+        <p style="margin-top: 5px; opacity: 0.7;">Mitra andalan inovator teknik area Kamal - Telang.</p>
+    </footer>
+
+    <!-- SCRIPT ANIMASI & MENU -->
+    <script>
+        // Script Menu Hamburger
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+        
+        if(hamburger) {
+            hamburger.addEventListener('click', function() {
+                navMenu.classList.toggle('aktif');
+            });
+        }
+
+        // Script Scroll Reveal
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal();
+    </script>
+</body>
+</html>

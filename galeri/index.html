@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri - Apotek Komponen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ============================================================
+           1. VARIABEL & RESET ANTI-BOCOR
+        ============================================================ */
+        :root {
+            --navy: #0b1f3a;
+            --navy-light: #132845;
+            --gold: #e8a917;
+            --gold-light: #f5c842;
+            --white: #ffffff;
+            --gray-light: #f4f6fa;
+            --gray-text: #6b7280;
+            --shadow: 0 10px 30px rgba(11, 31, 58, 0.08);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--gray-light); /* Background abu-abu terang agar galeri menonjol */
+            color: #333; 
+            max-width: 100vw; 
+            overflow-x: hidden; 
+        }
+        a { text-decoration: none; color: inherit; }
+
+        /* ============================================================
+           2. ANIMASI DASAR
+        ============================================================ */
+        .reveal { opacity: 0; transform: translateY(40px); transition: 0.8s all ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ============================================================
+           3. NAVBAR (SAMA DENGAN HALAMAN LAIN)
+        ============================================================ */
+        .navbar {
+            background-color: var(--white); padding: 12px 5%; display: flex;
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 1000;
+        }
+        .logo-wrap { display: flex; align-items: center; gap: 10px; }
+        .logo-custom { height: 45px; width: auto; object-fit: contain; border: 2px solid var(--navy); border-radius: 8px; padding: 3px; transition: var(--transition); }
+        .logo-custom:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(232, 169, 23, 0.2); }
+        .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .logo-main { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 16px; color: var(--navy); }
+        .logo-main span { color: var(--gold); }
+        .logo-sub { font-size: 9px; color: var(--gray-text); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
+        
+        .nav-menu { display: flex; list-style: none; gap: 20px; align-items: center; }
+        .nav-menu li a { font-weight: 600; color: var(--navy); transition: var(--transition); font-size: 13.5px; padding: 5px 10px; border-radius: 5px; }
+        .nav-menu li a:hover, .nav-menu li a.active { color: var(--navy); background-color: var(--gray-light); }
+        .nav-cta { background: linear-gradient(135deg, var(--gold), #c8920f) !important; color: var(--navy) !important; font-weight: 700 !important; padding: 8px 18px !important; border-radius: 6px !important; }
+        .hamburger { display: none; font-size: 1.5rem; color: var(--navy); cursor: pointer; }
+
+        /* ============================================================
+           4. HEADER GALERI
+        ============================================================ */
+        .galeri-header {
+            position: relative;
+            background: linear-gradient(135deg, rgba(11, 31, 58, 0.95), rgba(19, 40, 69, 0.85));
+            padding: 100px 5% 80px; text-align: center; color: var(--white);
+            overflow: hidden;
+        }
+        .header-badge { display: inline-block; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.3); color: var(--white); padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 2px; margin-bottom: 20px; text-transform: uppercase; }
+        .galeri-header h1 { font-family: 'Montserrat', sans-serif; font-size: 3.2rem; font-weight: 900; margin-bottom: 15px; }
+        .galeri-header h1 span { color: var(--gold); }
+        .galeri-header p { font-size: 1.1rem; max-width: 650px; margin: 0 auto; color: rgba(255,255,255,0.8); line-height: 1.8; }
+
+        /* ============================================================
+           5. FILTER KATEGORI GALERI
+        ============================================================ */
+        .galeri-section { padding: 60px 5% 100px; max-width: 1250px; margin: 0 auto; }
+        
+        .filter-container { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-bottom: 40px; }
+        .filter-btn {
+            background-color: var(--white); color: var(--navy); border: 2px solid var(--white);
+            padding: 8px 24px; border-radius: 30px; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: var(--transition); box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--navy); color: var(--white); border-color: var(--navy);
+            box-shadow: 0 6px 15px rgba(11, 31, 58, 0.2);
+        }
+
+        /* ============================================================
+           6. GRID GALERI & EFEK HOVER KOMPLEKS
+        ============================================================ */
+        .galeri-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .galeri-item {
+            position: relative; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06); background-color: var(--white);
+            animation: fadeInScale 0.6s ease forwards;
+            display: block; /* Akan diubah js saat difilter */
+        }
+        
+        /* Gambar Galeri */
+        .galeri-item img {
+            width: 100%; height: 280px; object-fit: cover; display: block;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        /* Efek Hover Zoom */
+        .galeri-item:hover img { transform: scale(1.1); }
+
+        /* Overlay Gradasi & Teks */
+        .galeri-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(11, 31, 58, 0.9) 0%, rgba(11, 31, 58, 0.4) 50%, transparent 100%);
+            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 25px; opacity: 0; transition: all 0.4s ease;
+        }
+        .galeri-item:hover .galeri-overlay { opacity: 1; }
+
+        .overlay-badge {
+            background-color: var(--gold); color: var(--navy); align-self: flex-start;
+            font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 4px;
+            text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+            transform: translateY(20px); transition: all 0.4s ease 0.1s; opacity: 0;
+        }
+        .galeri-overlay h3 {
+            color: var(--white); font-family: 'Montserrat', sans-serif; font-size: 1.2rem;
+            margin-bottom: 5px; transform: translateY(20px); transition: all 0.4s ease 0.2s; opacity: 0;
+        }
+        .galeri-overlay p {
+            color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5;
+            transform: translateY(20px); transition: all 0.4s ease 0.3s; opacity: 0;
+        }
+
+        /* Saat Hover, Teks Naik ke Atas */
+        .galeri-item:hover .overlay-badge,
+        .galeri-item:hover .galeri-overlay h3,
+        .galeri-item:hover .galeri-overlay p {
+            transform: translateY(0); opacity: 1;
+        }
+
+        /* Sembunyikan item yang tidak sesuai filter */
+        .galeri-item.hide { display: none; }
+
+        /* ============================================================
+           7. FOOTER
+        ============================================================ */
+        .footer { background-color: var(--navy); color: rgba(255,255,255,0.7); text-align: center; padding: 30px 5%; font-size: 13px; }
+        .footer span { color: var(--gold); font-weight: 600; }
+
+        /* ============================================================
+           8. RESPONSIVE SEMUA DEVICE
+        ============================================================ */
+        @media (max-width: 992px) {
+            .galeri-grid { grid-template-columns: repeat(2, 1fr); }
+            .galeri-item img { height: 260px; }
+        }
+
+        @media (max-width: 768px) {
+            /* Navbar Penyesuaian */
+            .hamburger { display: block; }
+            .logo-custom { height: 35px; }
+            .logo-main { font-size: 13.5px; }
+            .logo-sub { font-size: 7.5px; }
+            .logo-wrap { gap: 6px; }
+            
+            .nav-menu {
+                position: absolute; top: 65px; left: 0; right: 0; background: var(--white);
+                flex-direction: column; align-items: flex-start; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+                display: flex; max-height: 0; opacity: 0; overflow: hidden; padding: 0 20px;
+                pointer-events: none; transition: all 0.4s ease-in-out;
+            }
+            .nav-menu.aktif { max-height: 400px; opacity: 1; padding: 20px; pointer-events: auto; }
+            .nav-menu li { margin-bottom: 15px; width: 100%; }
+
+            /* Header Penyesuaian */
+            .galeri-header { padding: 80px 5% 50px; }
+            .galeri-header h1 { font-size: 2.2rem; }
+
+            /* Galeri Mobile Penyesuaian */
+            .filter-container { gap: 10px; }
+            .filter-btn { padding: 6px 18px; font-size: 12px; }
+            
+            /* Mengubah grid menjadi 1 baris memanjang ke bawah di HP */
+            .galeri-grid { grid-template-columns: 1fr; gap: 20px; }
+            .galeri-item img { height: 240px; }
+            
+            /* Pada HP, overlay selalu sedikit terlihat agar orang tahu itu bisa dibaca */
+            .galeri-overlay { opacity: 1; background: linear-gradient(to top, rgba(11, 31, 58, 0.95) 0%, transparent 100%); }
+            .overlay-badge, .galeri-overlay h3, .galeri-overlay p { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="../index.html" class="logo-wrap">
+            <img src="../logo.jpeg" alt="Logo" class="logo-custom">
+            <div class="logo-text">
+                <span class="logo-main">APOTEK <span>KOMPONEN</span></span>
+                <span class="logo-sub">Kamal · Telang · Bangkalan</span>
+            </div>
+        </a>
+
+        <div class="hamburger"><i class="fas fa-bars"></i></div>
+
+        <ul class="nav-menu">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="../profil/">Profil</a></li>
+            <li><a href="../layanan/">Layanan Kami</a></li>
+            <li><a href="#" class="active">Galeri</a></li>
+            <li><a href="https://wa.me/6281913052450" class="nav-cta">WhatsApp Kami</a></li>
+        </ul>
+    </nav>
+
+    <!-- HEADER GALERI -->
+    <section class="galeri-header">
+        <div class="reveal">
+            <div class="header-badge">Dokumentasi & Portofolio</div>
+            <h1>Galeri <span>Kegiatan</span></h1>
+            <p>Jelajahi katalog produk, momen operasional kami, dan proyek-proyek inovasi yang telah sukses dirakit berkat dukungan ekosistem Apotek Komponen.</p>
+        </div>
+    </section>
+
+    <!-- KONTEN GALERI & FILTER -->
+    <section class="galeri-section">
+        
+        <!-- Tombol Filter -->
+        <div class="filter-container reveal">
+            <button class="filter-btn active" data-filter="semua">Semua Foto</button>
+            <button class="filter-btn" data-filter="produk">Katalog Komponen</button>
+            <button class="filter-btn" data-filter="alat">Alat Ukur</button>
+            <button class="filter-btn" data-filter="kegiatan">Kegiatan Tim</button>
+        </div>
+
+        <!-- Grid Foto -->
+        <div class="galeri-grid reveal">
+            
+            <!-- Item 1 -->
+            <div class="galeri-item" data-category="produk">
+                <img src="galeri-1.webp" alt="Stok Resistor & Kapasitor">
+                <div class="galeri-overlay">
+                    <div class="overlay-badge">Katalog Komponen</div>
+                    <h3>Komponen Elektronika</h3>
+                    <p>Ribuan stok Resistor, Kapasitor, dan Induktor siap disalurkan untuk kebutuhan sirkuit Anda.</p>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="galeri-item" data-category="alat">
+                <img src="galeri-2.jpg" alt="Alat Osiloskop">
+                <div class="galeri-overlay">
+                    <div class="overlay-badge">Alat Ukur</div>
+                    <h3>Osiloskop Digital</h3>
+                    <p>Unit osiloskop standar industri kami yang selalu terkalibrasi, siap disewa harian oleh mahasiswa.</p>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="galeri-item" data-category="kegiatan">
+                <img src="galeri-3.jpg" alt="Tim Sedang Bekerja">
+                <div class="galeri-overlay">
+                    <div class="overlay-badge">Kegiatan Tim</div>
+                    <h3>Quality Control</h3>
+                    <p>Proses pengecekan fungsionalitas modul sensor oleh tim kami sebelum dikirimkan secara COD ke pelanggan.</p>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="galeri-item" data-category="produk">
+                <img src="galeri-4.jpg" alt="Modul Arduino dan ESP">
+                <div class="galeri-overlay">
+                    <div class="overlay-badge">Katalog Komponen</div>
+                    <h3>Modul Mikrokontroler</h3>
+                    <p>Berbagai varian Arduino, NodeMCU ESP8266, dan ESP32 untuk proyek IoT dan otomasi Anda.</p>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="galeri-item" data-category="kegiatan">
+                <img src="galeri-5.jpg" alt="Pengantaran COD">
+                <div class="galeri-overlay">
+                    <div class="overlay-badge">Kegiatan Tim</div>
+                    <h3>Layanan COD Cepat</h3>
+                    <p>Tim logistik kami menyerahkan pesanan komponen langsung di depan gerbang Fakultas Teknik Elektro UTM.</p>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="galeri-item" data-category="alat">
+                <img src="galeri-6.jpg" alt="Solder Station">
+                <div class="galeri-overlay">
+                    <div class="overlay-badge">Alat Ukur</div>
+                    <h3>Solder Station Pro</h3>
+                    <p>Solder station dengan pengatur suhu presisi yang bisa Anda sewa untuk menyolder komponen SMD kecil.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>&copy; 2026 <span>Apotek Komponen</span>. Hak Cipta Dilindungi Authorized.</p>
+        <p style="margin-top: 5px; opacity: 0.7;">Mitra andalan inovator teknik area Kamal - Telang.</p>
+    </footer>
+
+    <!-- SCRIPT LOGIKA FILTER & ANIMASI -->
+    <script>
+        // 1. Script Menu Hamburger (HP)
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+        
+        if(hamburger) {
+            hamburger.addEventListener('click', function() {
+                navMenu.classList.toggle('aktif');
+            });
+        }
+
+        // 2. Script Filter Kategori Galeri
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const galeriItems = document.querySelectorAll('.galeri-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Hapus warna tombol yang aktif sebelumnya, beri warna pada tombol yang diklik
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // Dapatkan nama kategori yang diklik
+                const filterValue = btn.getAttribute('data-filter');
+
+                // Loop semua foto, cocokkan dengan kategori
+                galeriItems.forEach(item => {
+                    if (filterValue === 'semua' || item.getAttribute('data-category') === filterValue) {
+                        item.classList.remove('hide');
+                    } else {
+                        item.classList.add('hide');
+                    }
+                });
+            });
+        });
+
+        // 3. Script Scroll Reveal
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal(); // Panggil sekali saat pertama kali muat halaman
+    </script>
+</body>
+</html>
